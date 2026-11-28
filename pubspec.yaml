@@ -1,0 +1,63 @@
+name: track
+description: "A new Flutter project."
+
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  drift: ^2.35.4
+  sqlite3_flutter_libs: ^0.6.0+eol
+  path_provider: ^2.1.6
+  path: ^1.9.1
+  google_fonts: ^9.0.0
+  flutter_native_splash: ^2.4.8
+
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+
+  flutter_lints: ^6.0.0
+  drift_dev: ^2.35.3
+  build_runner: ^2.17.1
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.8
+
+
+flutter:
+
+
+  uses-material-design: true
+
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  min_sdk_android: 21
+  image_path: "assets/icon/icon_legacy.png"
+  adaptive_icon_background: "assets/icon/ic_bg.png"
+  adaptive_icon_foreground: "assets/icon/ic_fg.png"
+  adaptive_icon_foreground_inset: 0
+  adaptive_icon_monochrome: "assets/icon/ic_mono.png"
+
+flutter_native_splash:
+  color: "#02645B"                       # moyenne de ton calque ic_bg : le logo ressort comme sur l'icône
+  image: assets/icon/ic_fg.png           # Android < 12
+
+  android_12:
+    color: "#02645B"
+    image: assets/icon/ic_fg.png         # inscrit dans le cercle imposé par Android 12+
+
+  android: true
+  ios: false
+  web: false
