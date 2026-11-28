@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/dish_component_entity.dart';
 import '../../domain/entities/food_entity.dart';
 import '../../domain/entities/meal_entry_entity.dart';
@@ -125,7 +125,7 @@ class _AddComposedDishTabState extends State<AddComposedDishTab> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         DropdownButtonFormField<MealType>(
-          value: _selectedMeal,
+          initialValue: _selectedMeal,
           decoration: const InputDecoration(labelText: 'Moment du repas'),
           items: MealType.values
               .map(
@@ -169,7 +169,7 @@ class _AddComposedDishTabState extends State<AddComposedDishTab> {
               ),
               const SizedBox(height: 10),
               DropdownButtonFormField<FoodEntity>(
-                value: activeIngredient,
+                initialValue: activeIngredient,
                 isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Ingrédient'),
                 items: widget.foods

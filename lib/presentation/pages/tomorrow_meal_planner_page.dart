@@ -1,5 +1,5 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/utils/date_utils.dart';
 import '../../domain/entities/dish_component_entity.dart';
 import '../../domain/entities/food_entity.dart';
@@ -139,7 +139,7 @@ class TomorrowMealPlannerPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<MealType>(
-                  value: selectedMeal,
+                  initialValue: selectedMeal,
                   decoration: const InputDecoration(labelText: 'Moment'),
                   items: MealType.values
                       .map(
@@ -155,7 +155,7 @@ class TomorrowMealPlannerPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<FoodEntity>(
-                  value: selectedFood,
+                  initialValue: selectedFood,
                   isExpanded: true,
                   decoration:
                   const InputDecoration(labelText: 'Aliment / plat'),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/utils/date_utils.dart';
 import '../../domain/entities/daily_history_point.dart';
 import '../../domain/usecases/watch_weekly_history.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/dish_component_entity.dart';
 import '../../domain/entities/food_entity.dart';
 import '../../domain/entities/meal_entry_entity.dart';
@@ -192,7 +192,7 @@ class _AddMealSheetState extends State<AddMealSheet> {
             AddManualMealTab(onSubmitManual: widget.onSubmitManual)
           else ...[
               DropdownButtonFormField<MealType>(
-                value: _selectedMeal,
+                initialValue: _selectedMeal,
                 decoration: const InputDecoration(labelText: 'Moment du repas'),
                 items: MealType.values
                     .map(
@@ -266,7 +266,7 @@ class _AddMealSheetState extends State<AddMealSheet> {
                 )
               else ...[
                 DropdownButtonFormField<FoodEntity>(
-                  value: activeFood,
+                  initialValue: activeFood,
                   isExpanded: true,
                   decoration: const InputDecoration(labelText: 'Aliment / plat'),
                   items: filtered

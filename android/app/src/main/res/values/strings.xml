@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NutriSuivi</string>
+    <string name="calorie_widget_description">Affiche les calories consommées et l\'objectif du jour</string>
+</resources>

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/user_profile_entity.dart';
 import '../../domain/usecases/calculate_bmi.dart';
 import '../../domain/usecases/calculate_daily_goal.dart';
@@ -303,7 +303,7 @@ class _GoalCalculatorPageState extends State<GoalCalculatorPage> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<ActivityLevel>(
-                  value: _activityLevel,
+                  initialValue: _activityLevel,
                   isExpanded: true,
                   decoration: const InputDecoration(
                     labelText: 'Niveau d\'activité',
@@ -332,7 +332,7 @@ class _GoalCalculatorPageState extends State<GoalCalculatorPage> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<WeightGoal>(
-                  value: _weightGoal,
+                  initialValue: _weightGoal,
                   isExpanded: true,
                   decoration: const InputDecoration(
                     labelText: 'Objectif de poids',

@@ -20,8 +20,10 @@ dependencies:
   path: ^1.9.1
   google_fonts: ^9.0.0
   flutter_native_splash: ^2.4.8
+  home_widget: ^0.10.0
 
 
+  material_ui: any
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -31,8 +33,6 @@ dev_dependencies:
   drift_dev: ^2.35.3
   build_runner: ^2.17.1
   flutter_launcher_icons: ^0.14.4
-  flutter_native_splash: ^2.4.8
-
 
 flutter:
 

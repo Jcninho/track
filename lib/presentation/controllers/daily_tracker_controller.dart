@@ -1,5 +1,7 @@
+// ignore_for_file: prefer_initializing_formals
 import 'dart:async';
 import 'package:flutter/foundation.dart';
+import '../../core/services/calorie_home_widget_service.dart';
 import '../../core/utils/date_utils.dart';
 import '../../domain/entities/dish_component_entity.dart';
 import '../../domain/entities/food_entity.dart';
@@ -28,6 +30,7 @@ class DailyTrackerController extends ChangeNotifier {
   final AddManualMeal _addManualMealUseCase;
   final AddComposedMeal _addComposedMealUseCase;
   final WatchDailySummary _watchDailySummaryUseCase;
+  final CalorieHomeWidgetService _homeWidgetService;
 
   StreamSubscription<DailySummary>? _summarySub;
   StreamSubscription<List<FoodEntity>>? _foodsSub;
@@ -61,6 +64,8 @@ class DailyTrackerController extends ChangeNotifier {
     required AddManualMeal addManualMealUseCase,
     required AddComposedMeal addComposedMealUseCase,
     required WatchDailySummary watchDailySummaryUseCase,
+    CalorieHomeWidgetService homeWidgetService =
+        const CalorieHomeWidgetService(),
   })  : _foodRepository = foodRepository,
         _composedDishRepository = composedDishRepository,
         _mealRepository = mealRepository,
@@ -70,7 +75,8 @@ class DailyTrackerController extends ChangeNotifier {
         _addCustomFoodUseCase = addCustomFoodUseCase,
         _addManualMealUseCase = addManualMealUseCase,
         _addComposedMealUseCase = addComposedMealUseCase,
-        _watchDailySummaryUseCase = watchDailySummaryUseCase {
+        _watchDailySummaryUseCase = watchDailySummaryUseCase,
+        _homeWidgetService = homeWidgetService {
     _subscribeFoods();
     _subscribeComposedDishes();
     _subscribeUserProfile();
@@ -86,34 +92,9 @@ class DailyTrackerController extends ChangeNotifier {
 
   void _subscribeFoods() {
     _foodsSub?.cancel();
-    _foodsSub = _foodRepository.watchFoods().listen((items) {
-      _foods = items;
-      notifyListeners();
-    });
-  }
-
-  void _subscribeComposedDishes() {
-    _composedSub?.cancel();
-    _composedSub = _composedDishRepository.watchComposedDishes().listen((items) {
-      _savedComposedDishes = items;
-      notifyListeners();
-    });
-  }
-
-  void _subscribeUserProfile() {
-    _profileSub?.cancel();
-    _profileSub = _userProfileRepository.watchProfile().listen((profile) {
-      _userProfile = profile;
-      notifyListeners();
-    });
-  }
-
-  void _subscribeSummary(DateTime date) {
-    _summarySub?.cancel();
-    _summarySub = _watchDailySummaryUseCase(date).listen(
-          (data) {
-        _errorMessage = null;
-        _summary = data;
+    _foodsSub = _foodRepository.watchFoods().listen(
+          (items) {
+        _foods = items;
         notifyListeners();
       },
       onError: (Object err) {
@@ -123,8 +104,72 @@ class DailyTrackerController extends ChangeNotifier {
     );
   }
 
+  void _subscribeComposedDishes() {
+    _composedSub?.cancel();
+    _composedSub = _composedDishRepository.watchComposedDishes().listen(
+          (items) {
+        _savedComposedDishes = items;
+        notifyListeners();
+      },
+      onError: (Object err) {
+        _errorMessage = err.toString();
+        notifyListeners();
+      },
+    );
+  }
+
+  void _subscribeUserProfile() {
+    _profileSub?.cancel();
+    _profileSub = _userProfileRepository.watchProfile().listen(
+          (profile) {
+        _userProfile = profile;
+        notifyListeners();
+      },
+      onError: (Object err) {
+        _errorMessage = err.toString();
+        notifyListeners();
+      },
+    );
+  }
+
+  void _subscribeSummary(DateTime date) {
+    _summarySub?.cancel();
+    _summarySub = _watchDailySummaryUseCase(date).listen(
+          (data) {
+        _errorMessage = null;
+        _summary = data;
+        notifyListeners();
+
+        if (isSameCalendarDay(date, DateTime.now())) {
+          unawaited(
+            _homeWidgetService.updateSummary(
+              consumedKcal: data.consumedKcal,
+              goalKcal: data.goalKcal,
+              remainingKcal: data.remainingKcal,
+              waterGlasses: data.waterGlasses,
+              waterTargetGlasses: data.waterTargetGlasses,
+            ),
+          );
+        }
+      },
+      onError: (Object err) {
+        _errorMessage = err.toString();
+        notifyListeners();
+      },
+    );
+  }
+
+  void clearError() {
+    if (_errorMessage != null) {
+      _errorMessage = null;
+      notifyListeners();
+    }
+  }
+
   void changeDate(DateTime date) {
-    _selectedDate = normalizeDay(date);
+    final normalized = normalizeDay(date);
+    if (isSameCalendarDay(_selectedDate, normalized)) return;
+    _selectedDate = normalized;
     _subscribeSummary(_selectedDate);
     notifyListeners();
   }
@@ -142,9 +187,20 @@ class DailyTrackerController extends ChangeNotifier {
           food: food,
           grams: grams,
           mealType: mealType,
-          consumedAt: date ?? _selectedDate,
+          consumedAt: normalizeDay(date ?? _selectedDate),
         ),
       );
+    } catch (e) {
+      _errorMessage = e.toString();
+      notifyListeners();
+      rethrow;
+    }
+  }
+
+  Future<void> addCustomFood(FoodEntity food) async {
+    try {
+      _errorMessage = null;
+      await _addCustomFoodUseCase(food);
     } catch (e) {
       _errorMessage = e.toString();
       notifyListeners();
@@ -174,7 +230,7 @@ class DailyTrackerController extends ChangeNotifier {
           proteinGrams: proteinGrams,
           carbsGrams: carbsGrams,
           fatGrams: fatGrams,
-          consumedAt: date ?? _selectedDate,
+          consumedAt: normalizeDay(date ?? _selectedDate),
           saveToCatalog: saveToCatalog,
         ),
       );
@@ -200,7 +256,7 @@ class DailyTrackerController extends ChangeNotifier {
           dishName: dishName,
           mealType: mealType,
           components: components,
-          consumedAt: date ?? _selectedDate,
+          consumedAt: normalizeDay(date ?? _selectedDate),
           saveAsReusableFood: saveAsReusableFood,
           saveComposedRecipe: saveComposedRecipe,
         ),
@@ -212,11 +268,11 @@ class DailyTrackerController extends ChangeNotifier {
     }
   }
 
-
-  Future<void> addCustomFood(FoodEntity food) async {
+  Future<void> deleteMeal(int? id) async {
+    if (id == null) return;
     try {
       _errorMessage = null;
-      await _addCustomFoodUseCase(food);
+      await _mealRepository.deleteMealEntry(id);
     } catch (e) {
       _errorMessage = e.toString();
       notifyListeners();
@@ -224,40 +280,73 @@ class DailyTrackerController extends ChangeNotifier {
     }
   }
 
-
-
-
-  Future<void> deleteMeal(int? id) async {
-    if (id == null) return;
-    await _mealRepository.deleteMealEntry(id);
+  Future<void> deleteComposedDish(int id) async {
+    try {
+      _errorMessage = null;
+      await _composedDishRepository.deleteComposedDish(id);
+    } catch (e) {
+      _errorMessage = e.toString();
+      notifyListeners();
+      rethrow;
+    }
   }
 
   Future<void> saveUserProfileAndGoal({
     required UserProfileEntity profile,
     required double effectiveGoalKcal,
   }) async {
-    await _userProfileRepository.saveProfile(
-      profile.copyWith(updatedAt: DateTime.now()),
-    );
-    await _settingsRepository.updateDailyGoal(effectiveGoalKcal);
+    try {
+      _errorMessage = null;
+      await _userProfileRepository.saveProfile(
+        profile.copyWith(updatedAt: DateTime.now()),
+      );
+      await _settingsRepository.updateDailyGoal(effectiveGoalKcal);
+      await _syncTodayHomeWidget();
+    } catch (e) {
+      _errorMessage = e.toString();
+      notifyListeners();
+      rethrow;
+    }
+  }
+
+  Future<void> _syncTodayHomeWidget() async {
+    try {
+      final today = normalizeDay(DateTime.now());
+      DailySummary todaySummary;
+      if (isSameCalendarDay(_selectedDate, today)) {
+        todaySummary = _summary;
+      } else {
+        todaySummary = await _watchDailySummaryUseCase(today).first;
+      }
+      await _homeWidgetService.updateSummary(
+        consumedKcal: todaySummary.consumedKcal,
+        goalKcal: todaySummary.goalKcal,
+        remainingKcal: todaySummary.remainingKcal,
+        waterGlasses: todaySummary.waterGlasses,
+        waterTargetGlasses: todaySummary.waterTargetGlasses,
+      );
+    } catch (_) {
+      // Ignore background home widget sync exceptions
+    }
   }
 
   Future<void> setWaterGlasses(int glasses) async {
-    await _settingsRepository.updateWaterGlasses(_selectedDate, glasses);
+    try {
+      _errorMessage = null;
+      await _settingsRepository.updateWaterGlasses(_selectedDate, glasses);
+    } catch (e) {
+      _errorMessage = e.toString();
+      notifyListeners();
+      rethrow;
+    }
   }
 
   Future<void> incrementWater() async {
-    await _settingsRepository.updateWaterGlasses(
-      _selectedDate,
-      _summary.waterGlasses + 1,
-    );
+    await setWaterGlasses(_summary.waterGlasses + 1);
   }
 
   Future<void> decrementWater() async {
-    await _settingsRepository.updateWaterGlasses(
-      _selectedDate,
-      _summary.waterGlasses - 1,
-    );
+    await setWaterGlasses(_summary.waterGlasses - 1);
   }
 
   @override

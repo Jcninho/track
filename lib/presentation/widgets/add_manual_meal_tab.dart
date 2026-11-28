@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/meal_entry_entity.dart';
 import '../theme/app_theme.dart';
 import 'food_category_helper.dart';
@@ -92,7 +92,7 @@ class _AddManualMealTabState extends State<AddManualMealTab> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           DropdownButtonFormField<MealType>(
-            value: _selectedMeal,
+            initialValue: _selectedMeal,
             decoration: const InputDecoration(labelText: 'Type de repas / collation'),
             items: MealType.values
                 .map(

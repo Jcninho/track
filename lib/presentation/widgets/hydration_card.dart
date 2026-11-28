@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 
 class HydrationCard extends StatelessWidget {
@@ -72,7 +72,7 @@ class HydrationCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '$glasses / $safeTarget verres (${glassVolumeMl} ml)',
+                  '$glasses / $safeTarget verres ($glassVolumeMl ml)',
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,

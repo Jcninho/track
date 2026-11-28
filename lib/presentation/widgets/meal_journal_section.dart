@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/meal_entry_entity.dart';
 import '../theme/app_theme.dart';
 import 'food_category_helper.dart';
